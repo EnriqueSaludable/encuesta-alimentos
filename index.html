@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Encuesta: Experiencia con los Alimentos Saludables</title>
+<meta name="description" content="Estudio académico de la Universidad de Santiago de Chile y la Universidad de Sonora. Responder toma unos 10 minutos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Encuesta: Experiencia con los Alimentos Saludables">
+<meta property="og:description" content="Estudio académico USACH – Universidad de Sonora. Anónima y voluntaria, unos 10 minutos.">
+<meta property="og:image" content="https://enriquesaludable.github.io/encuesta-alimentos/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -244,6 +251,9 @@
 </div>
 
 <script>
+/* ======== CONFIGURACIÓN ======== */
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbxVd5UA8YH0DpxI1IRDYYBbXxnvI5IEFCL_qIuzPFCwJFBQ6pNlLV9f0m0JbAx11OPwNQ/exec";
+
 /* ======== CONTENIDO DEL CUESTIONARIO ======== */
 var BLOQUES = [
   { titulo:"Lo que pienso y siento", sub:"Percepciones y emociones sobre los alimentos saludables", tema:"t-verde", icono:"brocoli",
@@ -379,6 +389,8 @@ document.getElementById('demograficos').innerHTML = dhtml;
 /* ======== NAVEGACIÓN ======== */
 var form = document.getElementById('form');
 var inicio = null;
+var idRespuesta = '';
+function nuevoId(){ try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g,'').slice(0,16); } catch(e){} return (Date.now().toString(36) + Math.random().toString(36).slice(2,10)); }
 var pasoActual = 0;
 
 function mostrar(paso){
@@ -424,7 +436,7 @@ function validar(seccion){
   return true;
 }
 
-document.getElementById('btn-si').addEventListener('click', function(){ inicio = new Date(); mostrar(1); });
+document.getElementById('btn-si').addEventListener('click', function(){ if (!inicio) { inicio = new Date(); idRespuesta = nuevoId(); } mostrar(1); });
 document.getElementById('btn-no').addEventListener('click', function(){
   document.getElementById('fin-titulo').textContent = 'Gracias por su tiempo';
   document.getElementById('fin-texto').textContent = 'Ha indicado que no desea participar. No se ha registrado ningún dato. Ya puede cerrar esta ventana.';
@@ -456,6 +468,7 @@ function recoger(){
     datos[i.name] = /^\d$/.test(i.value) ? Number(i.value) : i.value;
   });
   form.querySelectorAll('input.otro-txt').forEach(function(i){ datos[i.name] = i.value.trim(); });
+  datos.id_respuesta = idRespuesta || nuevoId();
   datos.inicio = inicio ? inicio.toISOString() : '';
   datos.duracion_seg = inicio ? Math.round((new Date() - inicio) / 1000) : '';
   return datos;
@@ -473,17 +486,22 @@ document.getElementById('btn-enviar').addEventListener('click', function(){
     enviando = false; btn.disabled = false; btn.innerHTML = original;
     sec.querySelector('[data-err]').textContent = 'No se pudo enviar. Revise su conexión e inténtelo de nuevo.';
   }
-  if (window.google && google.script && google.script.run){
-    google.script.run
-      .withSuccessHandler(function(r){ if (r && r.ok) mostrar('fin'); else fallo(); })
-      .withFailureHandler(fallo)
-      .guardarRespuesta(datos);
-  } else {
-    // Vista previa fuera de Google: no se guarda nada
+  if (!ENDPOINT){
     console.log('Vista previa — datos que se enviarían:', datos);
     document.getElementById('fin-texto').textContent = 'Vista previa: en el enlace publicado, aquí se guardarían sus respuestas en la hoja de cálculo.';
-    mostrar('fin');
+    mostrar('fin'); return;
   }
+  var cuerpo = JSON.stringify(datos);
+  var opciones = {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:cuerpo, redirect:'follow'};
+  fetch(ENDPOINT, opciones)
+    .then(function(r){ return r.json(); })
+    .then(function(r){ if (r && r.ok) mostrar('fin'); else fallo(); })
+    .catch(function(){
+      // Algunos navegadores no dejan leer la respuesta: se reenvía sin leerla.
+      // El servidor ignora duplicados gracias a id_respuesta.
+      var o2 = {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:cuerpo};
+      fetch(ENDPOINT, o2).then(function(){ mostrar('fin'); }).catch(fallo);
+    });
 });
 </script>
 </body>
