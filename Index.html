@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encuesta: Experiencia con los Alimentos Saludables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#2f8f5b; --verde-osc:#1f6b42; --verde-claro:#e6f4ea; --menta:#d4efdf;
+    --naranja:#f28c38; --naranja-claro:#fff1e3; --amarillo:#ffd25e; --tomate:#e8553e;
+    --crema:#fffaf2; --texto:#24332b; --gris:#6b7a71; --borde:#dfe9e2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--texto);
+    background:var(--crema);
+    background-image:radial-gradient(circle at 8% 12%, #e9f6ee 0 120px, transparent 121px),
+      radial-gradient(circle at 92% 30%, #fff0de 0 160px, transparent 161px),
+      radial-gradient(circle at 15% 85%, #fff6d9 0 140px, transparent 141px),
+      radial-gradient(circle at 88% 90%, #e6f4ea 0 110px, transparent 111px);
+    background-attachment:fixed; line-height:1.5; font-size:17px}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:#fff;border-radius:22px;box-shadow:0 6px 24px rgba(31,107,66,.10);overflow:hidden;margin-bottom:18px}
+  .hero{background:linear-gradient(135deg,#2f8f5b 0%,#56b27a 55%,#9bd27a 100%);color:#fff;position:relative;padding:26px 26px 0}
+  .hero h1{margin:0 0 6px;font-size:clamp(24px,4.6vw,36px);font-weight:800;letter-spacing:.2px;line-height:1.15}
+  .hero p{margin:0;opacity:.95;font-size:16px}
+  .hero .logos{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.9;margin-bottom:8px}
+  .hero svg{display:block;width:100%;height:auto;margin-top:10px}
+  .body{padding:22px 26px 26px}
+  h2{font-size:22px;margin:0 0 10px;color:var(--verde-osc)}
+  .lead{color:var(--gris);margin:0 0 14px}
+  .aviso{background:var(--verde-claro);border-left:5px solid var(--verde);padding:14px 16px;border-radius:12px;margin:14px 0}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-top:22px}
+  button{font-family:inherit}
+  .btn{border:0;border-radius:999px;padding:14px 24px;font-size:16px;font-weight:800;cursor:pointer;transition:transform .08s, box-shadow .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--naranja);color:#fff;box-shadow:0 4px 0 #c96d22}
+  .btn-primary:hover{background:#f59a4c}
+  .btn-ghost{background:#fff;color:var(--verde-osc);border:2px solid var(--borde)}
+  .btn-ghost:hover{border-color:var(--verde)}
+  .btn-wide{width:100%}
+  .hidden{display:none!important}
+
+  /* progreso */
+  .progreso{position:sticky;top:0;z-index:5;background:rgba(255,250,242,.94);backdrop-filter:blur(6px);padding:10px 4px 12px;margin:-18px -14px 14px}
+  .progreso .inner{max-width:860px;margin:0 auto;padding:0 14px}
+  .barra{height:12px;background:#e8eee9;border-radius:99px;overflow:hidden}
+  .barra > div{height:100%;width:0;background:linear-gradient(90deg,var(--verde),#8fd16a,var(--amarillo));border-radius:99px;transition:width .4s}
+  .progreso small{display:flex;justify-content:space-between;color:var(--gris);font-weight:700;margin-bottom:5px}
+
+  /* cabecera de sección */
+  .sec-head{display:flex;align-items:center;gap:16px;padding:20px 24px}
+  .sec-head svg{flex:0 0 72px;width:72px;height:72px}
+  .sec-head h2{margin:0;color:inherit}
+  .sec-head p{margin:2px 0 0;opacity:.85;font-size:15px}
+  .t-verde{background:linear-gradient(120deg,#d4efdf,#eef8f1);color:var(--verde-osc)}
+  .t-naranja{background:linear-gradient(120deg,#ffe2c4,#fff4e8);color:#9a4c0f}
+  .t-amarillo{background:linear-gradient(120deg,#ffeeb0,#fff9e2);color:#7a5a00}
+  .t-rojo{background:linear-gradient(120deg,#ffd4cb,#fff0ec);color:#9b2f1d}
+  .t-morado{background:linear-gradient(120deg,#e6dcf5,#f6f1fc);color:#5b3c8c}
+
+  /* leyenda escala */
+  .leyenda{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 18px}
+  .leyenda div{text-align:center;font-size:12px;line-height:1.2;color:var(--gris);font-weight:600}
+  .leyenda b{display:block;margin:0 auto 4px;width:30px;height:30px;line-height:30px;border-radius:50%;background:var(--verde-claro);color:var(--verde-osc);font-size:14px}
+
+  /* ítems */
+  .item{border:2px solid var(--borde);border-radius:16px;padding:14px 14px 12px;margin-bottom:12px;background:#fff;transition:border-color .2s, background .2s}
+  .item.ok{border-color:#bfe3cc;background:#fbfffc}
+  .item.falta{border-color:var(--tomate);background:#fff6f4}
+  .item .txt{font-weight:700;margin-bottom:10px}
+  .item .num{display:inline-block;min-width:28px;color:var(--naranja);font-weight:800}
+  .escala{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .escala label{position:relative;cursor:pointer}
+  .escala input{position:absolute;opacity:0;pointer-events:none}
+  .escala span{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:#f2f6f3;border:2px solid transparent;font-weight:800;color:#55665c;transition:all .12s;user-select:none}
+  .escala label:hover span{border-color:#a9d8bb}
+  .escala input:focus-visible + span{outline:3px solid var(--amarillo);outline-offset:2px}
+  .escala input:checked + span{background:var(--verde);color:#fff;transform:translateY(-2px);box-shadow:0 4px 10px rgba(47,143,91,.35)}
+  .extremos{display:flex;justify-content:space-between;font-size:12px;color:var(--gris);margin-top:5px;font-weight:600}
+
+  /* opciones */
+  .pregunta{margin-bottom:22px}
+  .pregunta > .q{font-weight:800;margin-bottom:10px}
+  .opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .opcion{display:flex;align-items:center;gap:10px;border:2px solid var(--borde);border-radius:14px;padding:11px 14px;cursor:pointer;background:#fff;font-weight:600;transition:all .12s}
+  .opcion:hover{border-color:#a9d8bb}
+  .opcion input{accent-color:var(--verde);width:20px;height:20px;margin:0;flex-shrink:0}
+  .opcion:has(input:checked){border-color:var(--verde);background:var(--verde-claro)}
+  .pregunta.falta .opciones .opcion{border-color:#f3b3a7}
+  .otro-txt{margin-top:8px;width:100%;padding:11px 14px;border-radius:12px;border:2px solid var(--borde);font:inherit}
+  .otro-txt:focus{outline:none;border-color:var(--verde)}
+
+  .pref{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pref .opcion{flex-direction:column;justify-content:center;text-align:center;padding:16px 10px;font-weight:800;font-size:17px}
+  .pref .opcion svg{width:84px;height:84px}
+
+  .error{color:var(--tomate);font-weight:800;margin-top:12px;min-height:1px}
+  .gracias{text-align:center;padding:10px 6px 6px}
+  .gracias svg{width:180px;height:auto}
+  .pie{text-align:center;color:var(--gris);font-size:13px;margin-top:8px}
+  .spinner{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:g 0.8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes g{to{transform:rotate(360deg)}}
+
+  @media (max-width:560px){
+    body{font-size:16px}
+    .body{padding:18px 16px 20px}
+    .hero{padding:20px 18px 0}
+    .sec-head{padding:16px}
+    .sec-head svg{flex-basis:56px;width:56px;height:56px}
+    .escala{gap:4px}
+    .escala span{height:42px;border-radius:10px}
+    .leyenda{grid-template-columns:1fr 1fr;gap:6px 10px;background:#f7faf8;padding:10px;border-radius:12px}
+    .leyenda div{display:flex;align-items:center;gap:8px;text-align:left;font-size:13px}
+    .leyenda b{margin:0;text-align:center;flex:0 0 26px;width:26px;height:26px;line-height:26px;font-size:13px}
+    .btn{padding:13px 18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Barra de progreso -->
+  <div class="progreso hidden" id="progreso">
+    <div class="inner">
+      <small><span id="prog-txt">Sección 1 de 6</span><span id="prog-pct">0%</span></small>
+      <div class="barra"><div id="prog-barra"></div></div>
+    </div>
+  </div>
+
+  <!-- PASO 0: Bienvenida y consentimiento -->
+  <section class="paso" data-paso="0">
+    <div class="card">
+      <div class="hero">
+        <div class="logos">Universidad de Santiago de Chile · Universidad de Sonora, México</div>
+        <h1>Encuesta: Experiencia con los Alimentos Saludables</h1>
+        <p>Responder le tomará unos 10 minutos. ¡Gracias por su tiempo!</p>
+        <svg viewBox="0 0 800 210" aria-hidden="true">
+          <!-- mesa -->
+          <ellipse cx="400" cy="205" rx="380" ry="26" fill="#fffaf2"/>
+          <!-- bowl ensalada -->
+          <g transform="translate(400 120)">
+            <circle cx="-70" cy="-30" r="34" fill="#7cc35b"/><circle cx="-30" cy="-48" r="38" fill="#5fae4a"/>
+            <circle cx="20" cy="-50" r="36" fill="#86cc63"/><circle cx="62" cy="-32" r="32" fill="#5fae4a"/>
+            <circle cx="-45" cy="-38" r="12" fill="#e8553e"/><circle cx="30" cy="-30" r="12" fill="#e8553e"/>
+            <circle cx="0" cy="-58" r="10" fill="#ffd25e"/><circle cx="-10" cy="-30" r="9" fill="#f28c38"/>
+            <path d="M-120 -18 H120 A120 80 0 0 1 -120 -18 Z" fill="#ffffff"/>
+            <path d="M-120 -18 H120 A120 80 0 0 1 -120 -18 Z" fill="none" stroke="#e7efe9" stroke-width="4"/>
+            <path d="M-96 6 Q0 30 96 6" fill="none" stroke="#2f8f5b" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+          </g>
+          <!-- manzana -->
+          <g transform="translate(235 150)">
+            <path d="M0 -38 C-30 -52 -58 -24 -50 8 C-44 34 -20 48 0 38 C20 48 44 34 50 8 C58 -24 30 -52 0 -38Z" fill="#e8553e"/>
+            <path d="M0 -38 Q4 -58 16 -64" stroke="#6b4a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M6 -50 Q30 -70 42 -50 Q22 -40 6 -50Z" fill="#5fae4a"/>
+            <ellipse cx="-24" cy="-14" rx="8" ry="14" fill="#fff" opacity=".35"/>
+          </g>
+          <!-- zanahoria -->
+          <g transform="translate(62 196) rotate(-28)">
+            <path d="M0 0 L70 -14 Q78 -6 70 2 Z" fill="#f28c38" transform="scale(1.2)"/>
+            <path d="M84 -14 Q100 -34 92 -40 M84 -10 Q108 -18 112 -6 M84 -8 Q100 4 104 14" stroke="#5fae4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- aguacate -->
+          <g transform="translate(630 145)">
+            <path d="M0 -60 C-26 -60 -40 -20 -42 8 C-44 40 -20 58 0 58 C20 58 44 40 42 8 C40 -20 26 -60 0 -60Z" fill="#3e7d2f"/>
+            <path d="M0 -48 C-18 -48 -30 -16 -32 8 C-33 34 -16 47 0 47 C16 47 33 34 32 8 C30 -16 18 -48 0 -48Z" fill="#c9e58a"/>
+            <circle cx="0" cy="16" r="18" fill="#8a5a33"/><circle cx="-6" cy="10" r="5" fill="#fff" opacity=".3"/>
+          </g>
+          <!-- naranja -->
+          <g transform="translate(735 162)">
+            <circle r="34" fill="#f28c38"/><circle r="26" fill="#ffb15e"/>
+            <g stroke="#f28c38" stroke-width="3"><line x1="0" y1="-26" x2="0" y2="26"/><line x1="-26" y1="0" x2="26" y2="0"/><line x1="-18" y1="-18" x2="18" y2="18"/><line x1="-18" y1="18" x2="18" y2="-18"/></g>
+          </g>
+          <!-- hojas decorativas -->
+          <path d="M260 60 Q280 30 310 40 Q290 70 260 60Z" fill="#c9eeb0" opacity=".8"/>
+          <path d="M520 40 Q545 15 575 30 Q550 58 520 40Z" fill="#c9eeb0" opacity=".8"/>
+          <circle cx="560" cy="90" r="6" fill="#ffd25e"/><circle cx="240" cy="100" r="5" fill="#ffd25e"/>
+        </svg>
+      </div>
+      <div class="body">
+        <p>Buenos días/tardes. Desde la <b>Universidad de Santiago de Chile</b>, en conjunto con la <b>Universidad de Sonora (México)</b>, deseamos conocer su experiencia con los alimentos saludables. Este es un <b>estudio académico</b> y no implica información para gestión comercial.</p>
+        <div class="aviso">
+          Su participación es <b>voluntaria</b>. El uso de sus datos personales es <b>confidencial y anónimo</b>. La metodología que se utilizará en la investigación <b>no implica riesgos</b> para el(la) participante. Esta investigación no implica beneficios para los participantes.
+        </div>
+        <p>Al hacer clic en el botón <b>«Continuar con mi participación en la encuesta online»</b> (clic como firma electrónica simple), declaro que he comprendido el estudio y participo voluntariamente en este cuestionario online.</p>
+        <div class="btns">
+          <button class="btn btn-ghost" type="button" id="btn-no">No deseo participar</button>
+          <button class="btn btn-primary" type="button" id="btn-si">Continuar con mi participación en la encuesta online ✓</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <form id="form" novalidate>
+  <!-- PASO 1: Preferencia -->
+  <section class="paso hidden" data-paso="1">
+    <div class="card">
+      <div class="sec-head t-verde">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff"/><path d="M40 24 C24 14 10 30 14 46 C18 62 32 70 40 64 C48 70 62 62 66 46 C70 30 56 14 40 24Z" fill="#e8553e"/><path d="M40 24 Q42 14 48 10" stroke="#6b4a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M43 18 Q56 8 62 18 Q52 24 43 18Z" fill="#5fae4a"/></svg>
+        <div><h2>Su preferencia</h2><p>Antes de comenzar, cuéntenos qué prefiere.</p></div>
+      </div>
+      <div class="body">
+        <div class="pregunta" data-req="preferencia">
+          <div class="q">Por favor, marque su preferencia:</div>
+          <div class="pref">
+            <label class="opcion"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#e6f4ea"/><path d="M22 44 H58 A18 14 0 0 1 22 44Z" fill="#fff" stroke="#2f8f5b" stroke-width="3"/><circle cx="32" cy="38" r="8" fill="#5fae4a"/><circle cx="44" cy="35" r="9" fill="#86cc63"/><circle cx="38" cy="40" r="4" fill="#e8553e"/><circle cx="50" cy="40" r="5" fill="#ffd25e"/></svg><input type="radio" name="preferencia" value="Alimentos saludables"> Prefiero los alimentos saludables</label>
+            <label class="opcion"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#fff1e3"/><path d="M20 42 Q40 22 60 42 Z" fill="#e7a54a"/><rect x="20" y="42" width="40" height="5" rx="2" fill="#5fae4a"/><rect x="19" y="47" width="42" height="6" rx="3" fill="#8a4b2a"/><path d="M20 53 H60 Q60 60 40 60 Q20 60 20 53Z" fill="#e7a54a"/><circle cx="32" cy="34" r="1.5" fill="#fff"/><circle cx="42" cy="31" r="1.5" fill="#fff"/><circle cx="48" cy="36" r="1.5" fill="#fff"/></svg><input type="radio" name="preferencia" value="Alimentos no saludables"> Prefiero los alimentos no saludables</label>
+          </div>
+        </div>
+        <div class="error" data-err></div>
+        <div class="btns"><button type="button" class="btn btn-ghost" data-atras>← Atrás</button><button type="button" class="btn btn-primary" data-sig>Siguiente →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASOS 2–5: bloques de afirmaciones (se generan con JavaScript) -->
+  <div id="bloques"></div>
+
+  <!-- PASO 6: Datos sociodemográficos -->
+  <section class="paso hidden" data-paso="6">
+    <div class="card">
+      <div class="sec-head t-morado">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff"/><circle cx="40" cy="30" r="11" fill="#b79be0"/><path d="M20 62 Q40 36 60 62Z" fill="#8f6bc8"/></svg>
+        <div><h2>Algunos datos sobre usted</h2><p>Último paso. Sus respuestas son anónimas.</p></div>
+      </div>
+      <div class="body" id="demograficos"></div>
+    </div>
+  </section>
+  </form>
+
+  <!-- FIN -->
+  <section class="paso hidden" data-paso="fin">
+    <div class="card"><div class="body gracias">
+      <svg viewBox="0 0 200 150" aria-hidden="true"><circle cx="100" cy="78" r="66" fill="#e6f4ea"/><path d="M62 80 L90 106 L142 52" fill="none" stroke="#2f8f5b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="30" r="8" fill="#ffd25e"/><circle cx="176" cy="40" r="6" fill="#f28c38"/><circle cx="170" cy="124" r="9" fill="#e8553e"/><circle cx="24" cy="118" r="6" fill="#86cc63"/></svg>
+      <h2 id="fin-titulo">¡Muchas gracias por su participación!</h2>
+      <p class="lead" id="fin-texto">Sus respuestas se han registrado correctamente. Ya puede cerrar esta ventana.</p>
+    </div></div>
+  </section>
+
+  <div class="pie">Estudio académico · Universidad de Santiago de Chile &amp; Universidad de Sonora</div>
+</div>
+
+<script>
+/* ======== CONTENIDO DEL CUESTIONARIO ======== */
+var BLOQUES = [
+  { titulo:"Lo que pienso y siento", sub:"Percepciones y emociones sobre los alimentos saludables", tema:"t-verde", icono:"brocoli",
+    items:[
+    ["Cb1","Pienso que los alimentos saludables son más accesibles que los no saludables"],
+    ["Cb2","Pienso que los alimentos saludables proporcionan más información nutricional que los no saludables"],
+    ["Cb3","Pienso que los alimentos saludables son una opción más segura que los no saludables"],
+    ["Cb4","Pienso que los alimentos saludables son más innovadores que los no saludables"],
+    ["Cb5","Pienso que los alimentos saludables son más dominantes en el mercado que los no saludables"],
+    ["Eb1","Siento que consumir alimentos saludables me hace sentir bien"],
+    ["Eb2","Siento que consumir alimentos saludables me resulta agradable"],
+    ["Eb3","Siento que consumir alimentos saludables me produce alegría"],
+    ["Eb4","Siento que consumir alimentos saludables me resulta estimulante"],
+    ["Eb5","Siento que consumir alimentos saludables me genera entusiasmo"],
+    ["Qb1","Creo que los alimentos saludables se caracterizan por la calidad nutricional de sus productos"],
+    ["Qb2","Creo que los alimentos saludables se caracterizan por utilizar ingredientes naturales"],
+    ["Qb3","Creo que los alimentos saludables se caracterizan por no contener aditivos ni ingredientes artificiales"],
+    ["Qb4","Creo que los alimentos saludables se caracterizan por su aporte de vitaminas, minerales y fibra"],
+    ["Qb5","Creo que los alimentos saludables se caracterizan por la seguridad y el origen controlado de sus ingredientes"]]},
+  { titulo:"Utilidad y disfrute", sub:"Conveniencia, placer y satisfacción", tema:"t-naranja", icono:"zanahoria",
+    items:[
+    ["Fb1","Pienso que los alimentos saludables me resultan convenientes"],
+    ["Fb2","Pienso que los alimentos saludables son eficaces para cuidar mi salud"],
+    ["Fb3","Pienso que los alimentos saludables se adecuan a mis necesidades alimentarias"],
+    ["Fb4","Pienso que los alimentos saludables son fáciles de preparar y consumir"],
+    ["Fb5","Pienso que los alimentos saludables ofrecen lo que busco"],
+    ["Hb1","Siento que consumir alimentos saludables me ayuda a relajarme y olvidar mis problemas"],
+    ["Hb2","Siento que consumir alimentos saludables me permite salir de mi rutina alimentaria"],
+    ["Hb3","Siento que consumir alimentos saludables me permite vivir experiencias gastronómicas únicas"],
+    ["Hb4","Siento que consumir alimentos saludables me resulta sabroso"],
+    ["Hb5","Siento que consumir alimentos saludables es un placer para mis sentidos (sabor, aroma, textura)"],
+    ["Sb1","Creo que, con los alimentos saludables, me siento satisfecho"],
+    ["Sb2","Creo que, con los alimentos saludables, he tenido experiencias de consumo plenas"],
+    ["Sb3","Creo que, con los alimentos saludables, he logrado mis objetivos de alimentación saludable"],
+    ["Sb4","Creo que, con los alimentos saludables, estoy satisfecho por sus características nutricionales"],
+    ["Sb5","Creo que, con los alimentos saludables, estoy satisfecho porque son ideales para mí"]]},
+  { titulo:"Mis hábitos e identidad", sub:"Intenciones, imagen personal y conocimiento", tema:"t-amarillo", icono:"limon",
+    items:[
+    ["Lb1","Creo que, respecto a los alimentos saludables, tengo previsto seguir comprándolos"],
+    ["Lb2","Creo que, respecto a los alimentos saludables, los recomendaría"],
+    ["Lb3","Creo que, respecto a los alimentos saludables, hablo positivamente de estos"],
+    ["Lb4","Creo que, respecto a los alimentos saludables, tengo intención de volver a comprarlos"],
+    ["Lb5","Creo que, respecto a los alimentos saludables, rara vez considero alternativas no saludables"],
+    ["Syb1","Siento que consumir alimentos saludables me da prestigio"],
+    ["Syb2","Siento que consumir alimentos saludables me da estatus"],
+    ["Syb3","Siento que consumir alimentos saludables refleja quién soy"],
+    ["Syb4","Siento que consumir alimentos saludables expresa mi estilo de vida saludable"],
+    ["Syb5","Siento que consumir alimentos saludables está bien considerado por la gente"],
+    ["Fam1","Creo que mi familiaridad con los alimentos saludables es alta"],
+    ["Fam2","Creo que los conozco bien"],
+    ["Fam3","Creo que estoy bien informado sobre estos"],
+    ["Fam4","Los tengo siempre en mente"],
+    ["Fam5","Mis conocidos dicen que los conozco bien"]]},
+  { titulo:"Confianza y compromiso", sub:"La industria de alimentos saludables y mi relación con ellos", tema:"t-rojo", icono:"fresa",
+    items:[
+    ["Ch1","Creo que la industria de alimentos saludables es transparente al proporcionar información sobre sus productos"],
+    ["Ch2","Creo que la industria de alimentos saludables es honesta con los consumidores"],
+    ["Ch3","Creo que la industria de alimentos saludables proporciona información clara y veraz en su etiquetado"],
+    ["Ch4","Creo que la industria de alimentos saludables es sincera en las propiedades saludables que atribuye a sus productos"],
+    ["CBe1","Creo que la industria de alimentos saludables se preocupa por la salud y el bienestar de los consumidores"],
+    ["CBe2","Creo que la industria de alimentos saludables tiene en cuenta cómo afectan sus decisiones a los consumidores"],
+    ["CBe3","Creo que la industria de alimentos saludables actúa en el mejor interés de los consumidores"],
+    ["CBe4","Creo que la industria de alimentos saludables está abierta a las necesidades de los consumidores"],
+    ["Cc1","Creo que la industria de alimentos saludables tiene un sólido conocimiento en nutrición y alimentación saludable"],
+    ["Cc2","Creo que la industria de alimentos saludables tiene capacidad para conectar con los consumidores"],
+    ["Cc3","Creo que la industria de alimentos saludables tiene experiencia en la elaboración de alimentos saludables"],
+    ["Cc4","Creo que la industria de alimentos saludables tiene las habilidades necesarias para ofrecer productos"],
+    ["Co1","Me siento emocionalmente vinculado a los alimentos saludables"],
+    ["Co2","Siento que los alimentos saludables tienen un gran significado personal para mí"],
+    ["Co3","Me siento identificado con los alimentos saludables"],
+    ["Co4","Estoy dispuesto a hacer un esfuerzo adicional para seguir consumiendo alimentos saludables"],
+    ["Co5","Mi relación con los alimentos saludables es algo que quiero mantener a largo plazo"]]}
+];
+
+var ESCALA = ["Totalmente en desacuerdo","Muy en desacuerdo","Levemente en desacuerdo","Ni de acuerdo ni en desacuerdo","Levemente de acuerdo","Muy de acuerdo","Totalmente de acuerdo"];
+
+var DEMOGRAFICOS = [
+  {id:"pais", q:"Indique su país de residencia", ops:["Chile","México"], otro:true},
+  {id:"estudios", q:"Indique su nivel de estudios alcanzado", ops:["Ninguno","Primaria","Secundaria","Universitaria","Posgrado"], otro:true},
+  {id:"ocupacion", q:"Indique su ocupación", ops:["Trabaja a jornada completa","Trabaja a jornada parcial","Estudia y trabaja","Estudia"], otro:true},
+  {id:"renta", q:"Indique su nivel de renta", ops:["$500.000 o menos","Entre $500.001 y $1.000.000","Entre $1.000.001 y $2.000.000","Entre $2.000.001 y $3.000.000","$3.000.001 o más"]},
+  {id:"genero", q:"Indique su género", ops:["Masculino","Femenino","No me identifico con ninguno de los anteriores"]},
+  {id:"estado_civil", q:"Indique su estado civil", ops:["Casado","Soltero"]},
+  {id:"edad", q:"Su edad es:", ops:["Entre 18 y 24","Entre 25 y 34","Entre 35 y 44","Entre 45 y 54","Entre 55 y 64","Mayor de 65"]}
+];
+
+/* ======== ICONOS ======== */
+var ICONOS = {
+  brocoli:'<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff"/><rect x="35" y="40" width="10" height="26" rx="4" fill="#9bd27a"/><circle cx="28" cy="34" r="12" fill="#3f8f3a"/><circle cx="52" cy="34" r="12" fill="#3f8f3a"/><circle cx="40" cy="24" r="13" fill="#4ea845"/><circle cx="40" cy="40" r="11" fill="#4ea845"/></svg>',
+  zanahoria:'<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff"/><path d="M30 30 L52 34 L28 68 Q22 66 24 60 Z" fill="#f28c38"/><path d="M44 30 Q50 14 58 14 M46 32 Q62 22 68 30 M44 30 Q40 16 46 10" stroke="#5fae4a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M33 44 h8 M30 52 h7" stroke="#c96d22" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  limon:'<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff"/><circle cx="40" cy="42" r="24" fill="#f2c230"/><circle cx="40" cy="42" r="19" fill="#ffe27a"/><g stroke="#f2c230" stroke-width="2.5"><line x1="40" y1="23" x2="40" y2="61"/><line x1="21" y1="42" x2="59" y2="42"/><line x1="27" y1="29" x2="53" y2="55"/><line x1="27" y1="55" x2="53" y2="29"/></g><path d="M40 18 Q52 8 60 16 Q50 24 40 18Z" fill="#5fae4a"/></svg>',
+  fresa:'<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#fff"/><path d="M40 70 C22 58 16 40 22 30 C28 22 52 22 58 30 C64 40 58 58 40 70Z" fill="#e8553e"/><path d="M26 28 L34 20 L40 26 L46 20 L54 28 Q40 34 26 28Z" fill="#5fae4a"/><g fill="#ffe27a"><circle cx="32" cy="38" r="2"/><circle cx="46" cy="38" r="2"/><circle cx="39" cy="46" r="2"/><circle cx="30" cy="50" r="2"/><circle cx="49" cy="50" r="2"/><circle cx="40" cy="58" r="2"/></g></svg>'
+};
+
+/* ======== CONSTRUCCIÓN DE LA PÁGINA ======== */
+var TOTAL_PASOS = 6; // 1 preferencia + 4 bloques + 1 datos
+var numItem = 0;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+var leyendaHTML = '<div class="leyenda">' + ESCALA.map(function(t,i){return '<div><b>'+(i+1)+'</b>'+esc(t)+'</div>';}).join('') + '</div>';
+
+var html = '';
+BLOQUES.forEach(function(b, bi){
+  var paso = bi + 2;
+  html += '<section class="paso hidden" data-paso="'+paso+'"><div class="card">'
+    + '<div class="sec-head '+b.tema+'">'+ICONOS[b.icono]+'<div><h2>'+esc(b.titulo)+'</h2><p>'+esc(b.sub)+'</p></div></div>'
+    + '<div class="body"><p class="lead">Indique su grado de acuerdo con cada afirmación, de <b>1</b> (totalmente en desacuerdo) a <b>7</b> (totalmente de acuerdo).</p>'
+    + leyendaHTML;
+  b.items.forEach(function(it){
+    numItem++;
+    html += '<div class="item" data-req="'+it[0]+'"><div class="txt"><span class="num">'+numItem+'.</span> '+esc(it[1])+'</div><div class="escala" role="radiogroup" aria-label="'+esc(it[1])+'">';
+    for (var v=1; v<=7; v++){
+      html += '<label title="'+esc(ESCALA[v-1])+'"><input type="radio" name="'+it[0]+'" value="'+v+'"><span>'+v+'</span></label>';
+    }
+    html += '</div><div class="extremos"><span>Totalmente en desacuerdo</span><span>Totalmente de acuerdo</span></div></div>';
+  });
+  html += '<div class="error" data-err></div><div class="btns"><button type="button" class="btn btn-ghost" data-atras>← Atrás</button><button type="button" class="btn btn-primary" data-sig>Siguiente →</button></div></div></div></section>';
+});
+document.getElementById('bloques').innerHTML = html;
+
+var dhtml = '';
+DEMOGRAFICOS.forEach(function(d){
+  dhtml += '<div class="pregunta" data-req="'+d.id+'"><div class="q">'+esc(d.q)+'</div><div class="opciones">';
+  d.ops.forEach(function(o){ dhtml += '<label class="opcion"><input type="radio" name="'+d.id+'" value="'+esc(o)+'"> '+esc(o)+'</label>'; });
+  if (d.otro) dhtml += '<label class="opcion"><input type="radio" name="'+d.id+'" value="Otro"> Otro</label>';
+  dhtml += '</div>';
+  if (d.otro) dhtml += '<input class="otro-txt hidden" type="text" maxlength="120" name="'+d.id+'_otro" placeholder="Especifique…">';
+  dhtml += '</div>';
+});
+dhtml += '<div class="error" data-err></div><div class="btns"><button type="button" class="btn btn-ghost" data-atras>← Atrás</button><button type="button" class="btn btn-primary" id="btn-enviar">Enviar mis respuestas ✓</button></div>';
+document.getElementById('demograficos').innerHTML = dhtml;
+
+/* ======== NAVEGACIÓN ======== */
+var form = document.getElementById('form');
+var inicio = null;
+var pasoActual = 0;
+
+function mostrar(paso){
+  document.querySelectorAll('.paso').forEach(function(s){ s.classList.toggle('hidden', s.getAttribute('data-paso') !== String(paso)); });
+  var prog = document.getElementById('progreso');
+  if (typeof paso === 'number' && paso >= 1){
+    prog.classList.remove('hidden');
+    document.getElementById('prog-txt').textContent = 'Sección ' + paso + ' de ' + TOTAL_PASOS;
+    actualizarProgreso();
+  } else { prog.classList.add('hidden'); }
+  pasoActual = paso;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function actualizarProgreso(){
+  var reqs = form.querySelectorAll('[data-req]'), hechos = 0;
+  reqs.forEach(function(r){ if (form.querySelector('input[name="'+r.getAttribute('data-req')+'"]:checked')) hechos++; });
+  var pct = Math.round(100 * hechos / reqs.length);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-barra').style.width = pct + '%';
+}
+
+function validar(seccion){
+  var faltan = [];
+  seccion.querySelectorAll('[data-req]').forEach(function(r){
+    var name = r.getAttribute('data-req');
+    var sel = seccion.querySelector('input[name="'+name+'"]:checked');
+    var ok = !!sel;
+    if (sel && sel.value === 'Otro'){
+      var t = seccion.querySelector('input[name="'+name+'_otro"]');
+      if (t && !t.value.trim()) ok = false;
+    }
+    r.classList.toggle('falta', !ok);
+    if (!ok) faltan.push(r);
+  });
+  var err = seccion.querySelector('[data-err]');
+  if (faltan.length){
+    err.textContent = faltan.length === 1 ? 'Falta 1 respuesta en esta sección.' : 'Faltan ' + faltan.length + ' respuestas en esta sección.';
+    faltan[0].scrollIntoView({behavior:'smooth', block:'center'});
+    return false;
+  }
+  err.textContent = '';
+  return true;
+}
+
+document.getElementById('btn-si').addEventListener('click', function(){ inicio = new Date(); mostrar(1); });
+document.getElementById('btn-no').addEventListener('click', function(){
+  document.getElementById('fin-titulo').textContent = 'Gracias por su tiempo';
+  document.getElementById('fin-texto').textContent = 'Ha indicado que no desea participar. No se ha registrado ningún dato. Ya puede cerrar esta ventana.';
+  mostrar('fin');
+});
+
+form.addEventListener('click', function(e){
+  var sec = e.target.closest('.paso'); if (!sec) return;
+  var paso = parseInt(sec.getAttribute('data-paso'), 10);
+  if (e.target.closest('[data-sig]')){ if (validar(sec)) mostrar(paso + 1); }
+  if (e.target.closest('[data-atras]')){ mostrar(paso - 1); }
+});
+
+form.addEventListener('change', function(e){
+  var t = e.target;
+  if (t.type === 'radio'){
+    var cont = t.closest('[data-req]');
+    if (cont){ cont.classList.remove('falta'); if (cont.classList.contains('item')) cont.classList.add('ok'); }
+    var otro = form.querySelector('input[name="'+t.name+'_otro"]');
+    if (otro){ otro.classList.toggle('hidden', t.value !== 'Otro'); if (t.value === 'Otro') otro.focus(); }
+    actualizarProgreso();
+  }
+});
+
+/* ======== ENVÍO ======== */
+function recoger(){
+  var datos = {};
+  form.querySelectorAll('input[type=radio]:checked').forEach(function(i){
+    datos[i.name] = /^\d$/.test(i.value) ? Number(i.value) : i.value;
+  });
+  form.querySelectorAll('input.otro-txt').forEach(function(i){ datos[i.name] = i.value.trim(); });
+  datos.inicio = inicio ? inicio.toISOString() : '';
+  datos.duracion_seg = inicio ? Math.round((new Date() - inicio) / 1000) : '';
+  return datos;
+}
+
+var enviando = false;
+document.getElementById('btn-enviar').addEventListener('click', function(){
+  if (enviando) return;
+  var sec = document.querySelector('[data-paso="6"]');
+  if (!validar(sec)) return;
+  var btn = this, original = btn.innerHTML;
+  enviando = true; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Enviando…';
+  var datos = recoger();
+  function fallo(){
+    enviando = false; btn.disabled = false; btn.innerHTML = original;
+    sec.querySelector('[data-err]').textContent = 'No se pudo enviar. Revise su conexión e inténtelo de nuevo.';
+  }
+  if (window.google && google.script && google.script.run){
+    google.script.run
+      .withSuccessHandler(function(r){ if (r && r.ok) mostrar('fin'); else fallo(); })
+      .withFailureHandler(fallo)
+      .guardarRespuesta(datos);
+  } else {
+    // Vista previa fuera de Google: no se guarda nada
+    console.log('Vista previa — datos que se enviarían:', datos);
+    document.getElementById('fin-texto').textContent = 'Vista previa: en el enlace publicado, aquí se guardarían sus respuestas en la hoja de cálculo.';
+    mostrar('fin');
+  }
+});
+</script>
+</body>
+</html>
