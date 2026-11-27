@@ -125,6 +125,19 @@
     .leyenda b{margin:0;text-align:center;flex:0 0 26px;width:26px;height:26px;line-height:26px;font-size:13px}
     .btn{padding:13px 18px}
   }
+  .consent{max-height:340px;overflow-y:auto;border:2px solid var(--borde);border-radius:14px;padding:4px 18px 10px;background:#fcfdfc;font-size:15px;margin:14px 0 8px}
+  .consent h3{text-align:center;color:var(--verde-osc);font-size:17px;margin:14px 0 10px}
+  .consent p{margin:0 0 10px}.consent ul{margin:0 0 10px;padding-left:20px}
+  .consent a{color:var(--verde-osc)}
+  .btn-peq{padding:9px 16px;font-size:14px}
+  .descargar{margin:4px 0 14px}
+  @media print{
+    body{background:#fff!important}
+    body *{visibility:hidden}
+    #consentimiento,#consentimiento *{visibility:visible}
+    #consentimiento{position:absolute;left:0;top:0;max-height:none;overflow:visible;border:0;font-size:12pt}
+    #consentimiento::after{content:"Nombre y firma del participante: ______________________________     Fecha: ____________";display:block;margin-top:28px}
+  }
 </style>
 </head>
 <body>
@@ -188,14 +201,40 @@
         </svg>
       </div>
       <div class="body">
-        <p>Buenos días/tardes. Desde la <b>Universidad de Santiago de Chile</b>, en conjunto con la <b>Universidad de Sonora (México)</b>, deseamos conocer su experiencia con los alimentos saludables. Este es un <b>estudio académico</b> y no implica información para gestión comercial.</p>
+        <p>Buenos días/tardes. Desde la <b>Universidad de Santiago de Chile</b>, en conjunto con la <b>Universidad de Sonora (México)</b>, le invitamos a participar en un estudio académico sobre los alimentos saludables. Antes de comenzar, lea el consentimiento informado.</p>
         <div class="aviso">
-          Su participación es <b>voluntaria</b>. El uso de sus datos personales es <b>confidencial y anónimo</b>. La metodología que se utilizará en la investigación <b>no implica riesgos</b> para el(la) participante. Esta investigación no implica beneficios para los participantes.
+          <b>En resumen:</b> participación <b>voluntaria</b> · <b>anónima</b> (no se piden nombre, RUT ni correo) · <b>sin riesgos</b> ni beneficios directos · unos <b>10 minutos</b> · solo para personas de <b>18 años o más</b> que residan en Chile o México.
         </div>
-        <p>Al hacer clic en el botón <b>«Continuar con mi participación en la encuesta online»</b> (clic como firma electrónica simple), declaro que he comprendido el estudio y participo voluntariamente en este cuestionario online.</p>
+        <div class="consent" id="consentimiento">
+          <h3>CONSENTIMIENTO INFORMADO</h3>
+          <p><b>1.- Título:</b> Factores influyentes en el Bienestar Alimentario para un consumo responsable.</p>
+          <p><b>2.- Objetivo de la investigación:</b> Identificar los factores que influyen en el bienestar alimentario de las personas, en particular sus percepciones, emociones, confianza y compromiso con los alimentos saludables, con el fin de aportar información para el diseño de estrategias de organizaciones y políticas públicas que promuevan un consumo responsable.</p>
+          <p><b>3.- La participación consistirá en:</b> Responder un cuestionario online, al que se accede mediante un enlace enviado por correo electrónico, WhatsApp y/o redes sociales. El tiempo promedio de respuesta es de 10 minutos. Pueden participar personas de 18 años o más que residan en Chile o en México. <b>Si usted es menor de 18 años, le pedimos no continuar.</b></p>
+          <p><b>4.- Riesgos y beneficios:</b> La metodología que se utilizará en la investigación NO implica riesgos para el(la) participante. Esta investigación NO implica beneficios directos para los participantes.</p>
+          <p><b>5.- Tipo de información que busca la investigación:</b></p>
+          <ul>
+            <li>Conocer qué piensan y sienten los participantes respecto de los alimentos saludables: su calidad, utilidad, disfrute, satisfacción e intención de seguir consumiéndolos.</li>
+            <li>Conocer su confianza en la industria de alimentos saludables y su compromiso con este tipo de alimentación.</li>
+            <li>Datos generales que no permiten identificar a la persona: país de residencia, nivel de estudios, ocupación, tramo de ingresos, género, estado civil y tramo de edad.</li>
+          </ul>
+          <p><b>6.- Participación voluntaria:</b> La participación en la investigación es absolutamente voluntaria.</p>
+          <p><b>7.- Derecho a retirarse de la investigación:</b> El(la) participante puede dejar de responder en cualquier momento, cerrando la página, y en ese caso no se guardará ninguna respuesta. Como el cuestionario es anónimo, una vez enviadas las respuestas no es posible identificarlas para eliminarlas.</p>
+          <p><b>8.- Derecho a conocer los resultados generales de la investigación:</b> Si el(la) participante desea recibir los resultados generales, puede solicitarlos por correo electrónico al investigador responsable (punto 12). Esta solicitud se gestiona por separado y no se vincula con sus respuestas.</p>
+          <p><b>9.- Derecho al resguardo de la identidad del(la) participante, de la información compartida y de sus datos personales:</b></p>
+          <p><i>Anonimato del(la) participante:</i> El cuestionario no solicita nombre, RUT, correo electrónico ni teléfono. El(la) participante no será identificado en los resultados de la investigación ni en ninguna acción que derive de ella.</p>
+          <p><i>Confidencialidad del(la) participante:</i> Cada respuesta recibe un código alfanumérico aleatorio. Las respuestas se guardan en una hoja de cálculo a la que solo accede el investigador responsable mediante clave personal. Los resultados se analizarán y publicarán únicamente de forma agregada. La co-investigadora de la Universidad de Sonora (México) solo tendrá acceso a la base de datos anónima.</p>
+          <p><b>10.- Custodio de los datos:</b> El investigador responsable guardará la base de datos anónima por 5 años una vez terminada la investigación. Posterior a este periodo se eliminará toda la información digital del estudio.</p>
+          <p><b>11.- Respecto de publicaciones:</b> Dado el protocolo de confidencialidad de este estudio, en todo momento se mantendrá el anonimato de los participantes en potenciales publicaciones.</p>
+          <p><b>12.- Investigador responsable:</b> En caso de consultas, puede dirigirse al Dr. Enrique Marinao Artigas, Departamento de Administración, Facultad de Administración y Economía, Universidad de Santiago de Chile, <a href="mailto:enrique.marinao@usach.cl">enrique.marinao@usach.cl</a>, +569 98875670.</p>
+          <p><b>13.- Identificación del Comité de Ética Institucional:</b> En caso de reclamos, puede dirigirse al Comité de Ética de la Universidad de Santiago de Chile. Fono: (56-2) 27180294 / (56-2) 27180293. Email: <a href="mailto:comitedeetica@usach.cl">comitedeetica@usach.cl</a></p>
+          <p><b>14.- Ejemplares:</b> Este Consentimiento Informado considera la aceptación digital del participante.</p>
+          <p>Si lo desea, además de hacer clic, puede descargar este documento y enviarlo firmado al correo del investigador responsable (enrique.marinao@usach.cl): escaneado, como fotografía, con firma electrónica simple o, en última instancia, mediante un correo que informe su aceptación.</p>
+        </div>
+        <p class="descargar"><button type="button" class="btn btn-ghost btn-peq" id="btn-descargar">⤓ Descargar / imprimir el consentimiento</button></p>
+        <p>Al pulsar o hacer clic en el botón <b>CONTINUAR CON MI PARTICIPACIÓN EN LA ENCUESTA ONLINE (CLIC COMO FIRMA ELECTRÓNICA SIMPLE)</b>, declaro que tengo 18 años o más, que he podido leer el consentimiento informado, que he comprendido el estudio y que participo voluntariamente en este estudio online.</p>
         <div class="btns">
           <button class="btn btn-ghost" type="button" id="btn-no">No deseo participar</button>
-          <button class="btn btn-primary" type="button" id="btn-si">Continuar con mi participación en la encuesta online ✓</button>
+          <button class="btn btn-primary" type="button" id="btn-si">Continuar con mi participación en la encuesta online (clic como firma electrónica simple) ✓</button>
         </div>
       </div>
     </div>
@@ -458,6 +497,7 @@ function validar(seccion){
 }
 
 document.getElementById('btn-si').addEventListener('click', function(){ if (!inicio) { inicio = new Date(); idRespuesta = nuevoId(); } mostrar(1); });
+document.getElementById('btn-descargar').addEventListener('click', function(){ window.print(); });
 document.getElementById('btn-no').addEventListener('click', function(){
   document.getElementById('fin-titulo').textContent = 'Gracias por su tiempo';
   document.getElementById('fin-texto').textContent = 'Ha indicado que no desea participar. No se ha registrado ningún dato. Ya puede cerrar esta ventana.';
