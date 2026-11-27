@@ -334,7 +334,7 @@ var DEMOGRAFICOS = [
   {id:"pais", q:"Indique su país de residencia", ops:["Chile","México"], otro:true},
   {id:"estudios", q:"Indique su nivel de estudios alcanzado", ops:["Ninguno","Primaria","Secundaria","Universitaria","Posgrado"], otro:true},
   {id:"ocupacion", q:"Indique su ocupación", ops:["Trabaja a jornada completa","Trabaja a jornada parcial","Estudia y trabaja","Estudia"], otro:true},
-  {id:"renta", q:"Indique su nivel de renta", ops:["$500.000 o menos","Entre $500.001 y $1.000.000","Entre $1.000.001 y $2.000.000","Entre $2.000.001 y $3.000.000","$3.000.001 o más"]},
+  {id:"renta", q:"Indique su nivel de renta", tramos:true, ops:["1","2","3","4","5"]},
   {id:"genero", q:"Indique su género", ops:["Masculino","Femenino","No me identifico con ninguno de los anteriores"]},
   {id:"estado_civil", q:"Indique su estado civil", ops:["Casado","Soltero"]},
   {id:"edad", q:"Su edad es:", ops:["Entre 18 y 24","Entre 25 y 34","Entre 35 y 44","Entre 45 y 54","Entre 55 y 64","Mayor de 65"]}
@@ -377,6 +377,10 @@ document.getElementById('bloques').innerHTML = html;
 var dhtml = '';
 DEMOGRAFICOS.forEach(function(d){
   dhtml += '<div class="pregunta" data-req="'+d.id+'"><div class="q">'+esc(d.q)+'</div><div class="opciones">';
+  if (d.tramos){
+    dhtml = dhtml.replace(/<div class="q">[^<]*<\/div><div class="opciones">$/, '<div class="q" id="renta-q">'+esc(d.q)+'</div><div class="lead" id="renta-nota" style="margin:-4px 0 10px;font-size:14px"></div><div class="opciones">');
+    d.ops.forEach(function(o){ dhtml += '<label class="opcion"><input type="radio" name="'+d.id+'" value="'+o+'"> <span data-tramo="'+o+'"></span></label>'; });
+  } else
   d.ops.forEach(function(o){ dhtml += '<label class="opcion"><input type="radio" name="'+d.id+'" value="'+esc(o)+'"> '+esc(o)+'</label>'; });
   if (d.otro) dhtml += '<label class="opcion"><input type="radio" name="'+d.id+'" value="Otro"> Otro</label>';
   dhtml += '</div>';
@@ -386,12 +390,29 @@ DEMOGRAFICOS.forEach(function(d){
 dhtml += '<div class="error" data-err></div><div class="btns"><button type="button" class="btn btn-ghost" data-atras>← Atrás</button><button type="button" class="btn btn-primary" id="btn-enviar">Enviar mis respuestas ✓</button></div>';
 document.getElementById('demograficos').innerHTML = dhtml;
 
+/* ======== RENTA SEGÚN PAÍS ======== */
+// Tramos equivalentes. Tipo de cambio usado: 1 MXN ≈ 53,8 CLP (noviembre 2026), redondeado a centenas.
+var TRAMOS = {
+  CLP: {q:"Indique su nivel de renta mensual", nota:"Montos en pesos chilenos (CLP)",
+        ops:["$500.000 o menos","Entre $500.001 y $1.000.000","Entre $1.000.001 y $2.000.000","Entre $2.000.001 y $3.000.000","$3.000.001 o más"]},
+  MXN: {q:"Indique su nivel de ingreso mensual", nota:"Montos en pesos mexicanos (MXN)",
+        ops:["$9,300 o menos","Entre $9,301 y $18,600","Entre $18,601 y $37,200","Entre $37,201 y $55,800","$55,801 o más"]}
+};
+function actualizarRenta(){
+  var p = form.querySelector('input[name="pais"]:checked');
+  var t = (p && p.value === 'México') ? TRAMOS.MXN : TRAMOS.CLP;
+  document.getElementById('renta-q').textContent = t.q;
+  document.getElementById('renta-nota').textContent = t.nota;
+  form.querySelectorAll('[data-tramo]').forEach(function(el){ el.textContent = t.ops[Number(el.getAttribute('data-tramo')) - 1]; });
+}
+
 /* ======== NAVEGACIÓN ======== */
 var form = document.getElementById('form');
 var inicio = null;
 var idRespuesta = '';
 function nuevoId(){ try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g,'').slice(0,16); } catch(e){} return (Date.now().toString(36) + Math.random().toString(36).slice(2,10)); }
 var pasoActual = 0;
+setTimeout(function(){ actualizarRenta(); }, 0);
 
 function mostrar(paso){
   document.querySelectorAll('.paso').forEach(function(s){ s.classList.toggle('hidden', s.getAttribute('data-paso') !== String(paso)); });
@@ -452,6 +473,7 @@ form.addEventListener('click', function(e){
 
 form.addEventListener('change', function(e){
   var t = e.target;
+  if (t.type === 'radio' && t.name === 'pais') actualizarRenta();
   if (t.type === 'radio'){
     var cont = t.closest('[data-req]');
     if (cont){ cont.classList.remove('falta'); if (cont.classList.contains('item')) cont.classList.add('ok'); }
