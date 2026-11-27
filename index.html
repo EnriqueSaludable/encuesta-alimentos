@@ -391,12 +391,12 @@ dhtml += '<div class="error" data-err></div><div class="btns"><button type="butt
 document.getElementById('demograficos').innerHTML = dhtml;
 
 /* ======== RENTA SEGÚN PAÍS ======== */
-// Tramos equivalentes. Tipo de cambio usado: 1 MXN ≈ 53,8 CLP (noviembre 2026), redondeado a centenas.
+// Tramos equivalentes en poder adquisitivo (PPA Banco Mundial 2025: 445,66 CLP y 9,86 MXN por $ internacional → 1 MXN ≈ 45,2 CLP), redondeados a centenas.
 var TRAMOS = {
   CLP: {q:"Indique su nivel de renta mensual", nota:"Montos en pesos chilenos (CLP)",
         ops:["$500.000 o menos","Entre $500.001 y $1.000.000","Entre $1.000.001 y $2.000.000","Entre $2.000.001 y $3.000.000","$3.000.001 o más"]},
   MXN: {q:"Indique su nivel de ingreso mensual", nota:"Montos en pesos mexicanos (MXN)",
-        ops:["$9,300 o menos","Entre $9,301 y $18,600","Entre $18,601 y $37,200","Entre $37,201 y $55,800","$55,801 o más"]}
+        ops:["$11,100 o menos","Entre $11,101 y $22,100","Entre $22,101 y $44,200","Entre $44,201 y $66,400","$66,401 o más"]}
 };
 function actualizarRenta(){
   var p = form.querySelector('input[name="pais"]:checked');
